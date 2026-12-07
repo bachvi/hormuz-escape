@@ -23,6 +23,17 @@ jobs:
           flutter-version: '3.50.2'
           channel: stable
 
+      # Run this FIRST: flutter pub get generates flutter/android/local.properties
+      # (flutter.sdk path), which settings.gradle.kts reads at line 5. Without
+      # it, any Gradle invocation in flutter/android fails with
+      # "local.properties (No such file or directory)".
+      - name: Install dependencies
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Check local.properties exists
+        run: ls -l flutter/android/local.properties && cat flutter/android/local.properties
+
       # The Gradle wrapper jar (android/gradle/wrapper/gradle-wrapper.jar)
       # is a binary and is not stored in this repo, so generate it here.
       - name: Generate Gradle wrapper
@@ -46,10 +57,6 @@ jobs:
               "flutter/android/app/src/main/res/mipmap-${d}/ic_launcher.png"
           done
           ls flutter/android/app/src/main/res/mipmap-*/ic_launcher.png
-
-      - name: Install dependencies
-        working-directory: flutter
-        run: flutter pub get
 
       - name: Analyze
         working-directory: flutter
