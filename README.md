@@ -16,7 +16,7 @@ Neutral top-down mobile arcade game: steer a merchant ship through the strait, d
 
 ## Prototype
 
-Playable mobile-first web prototype (artifact slug `hormuz-escape` in Muse). It is not in this repo yet — the prototype's source lives in the Muse artifact, not as local files.
+Playable mobile-first web prototype is in prototype.html.
 
 Known prototype gap (2026-12-07): the panel says “Nhiệm vụ hôm nay” but the missions are actually session-based — no date, no localStorage, reloading resets progress. Completing all 3 does not lock play. Fix to true daily missions (localStorage keyed by local date, reset 00:00, rollover on open) or rename to “Nhiệm vụ phiên chơi”.
 
