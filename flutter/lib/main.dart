@@ -345,14 +345,17 @@ class _HormuzAppState extends State<HormuzApp> {
                     child: Row(
                       children: [
                         Container(
-                          width: 34,
-                          height: 52,
+                          width: 44,
+                          height: 64,
                           decoration: BoxDecoration(
                             color: Color(s.hullColor),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white38),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
-                          child: const Icon(Icons.directions_boat, size: 20),
+                          // Icon was white on a near-white hull (Container
+                          // Ship / LNG Carrier), so it vanished. Dark icon.
+                          child: const Icon(Icons.directions_boat,
+                              size: 26, color: Color(0xFF0B1F33)),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -564,10 +567,13 @@ class _HormuzAppState extends State<HormuzApp> {
       style: ElevatedButton.styleFrom(
         backgroundColor:
             secondary ? Colors.white24 : const Color(0xFF1ABC9C),
+        // Text colour was left to the theme and PLAY AGAIN rendered
+        // blank on the teal button in the 2026-12-08 screenshots.
+        foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(vertical: 14),
         textStyle: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
       ),
-      child: Text(label),
+      child: Text(label, style: const TextStyle(color: Colors.white)),
     );
   }
 

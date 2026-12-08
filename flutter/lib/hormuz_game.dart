@@ -42,7 +42,7 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   ShipDef ship = ships[1];
 
   @override
-  Color backgroundColor() => const Color(0xFF062A4A);
+  Color backgroundColor() => const Color(0xFF0E4A6B);
 
   @override
   Future<void> onLoad() async {
@@ -133,6 +133,21 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   void onPanUpdate(DragUpdateInfo info) {
     if (!playing) return;
     player.targetX = info.eventPosition.global.x;
+  }
+
+  @override
+  void onPanEnd(DragEndInfo info) {
+    if (!playing) return;
+    // Finger lifted: stop where the ship is, do not keep sliding.
+    player.targetX = player.position.x;
+    player.vx = 0;
+  }
+
+  @override
+  void onPanCancel() {
+    if (!playing) return;
+    player.targetX = player.position.x;
+    player.vx = 0;
   }
 
   void setBoosting(bool value) => boosting = value && playing;
@@ -410,15 +425,17 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
 
   void _drawSea(Canvas canvas) {
     // Gentle moving wave marks, drawn behind everything.
+    // Brighter and denser than before (2026-12-08): the old sea was
+    // a flat dark navy with only faint arcs.
     final paint = Paint()
-      ..color = const Color(0x22FFFFFF)
-      ..strokeWidth = 2
+      ..color = const Color(0x55FFFFFF)
+      ..strokeWidth = 3
       ..style = PaintingStyle.stroke;
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 18; i++) {
       final y = ((i * 97 + elapsed * scrollPx * 0.25) % (size.y + 120)) - 60;
       final x = (i * 137) % size.x;
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(x, y), width: 64, height: 16),
+        Rect.fromCenter(center: Offset(x, y), width: 90, height: 20),
         0,
         pi,
         false,
