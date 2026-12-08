@@ -30,6 +30,10 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   int combo = 0;
   double comboTimer = 0;
   int smoke = 1;
+  // Prototype smoke: 2.6 s of cover after using SMOKE. While
+  // smokeT > 0, drones veer off, patrols cannot lock on, and
+  // missile / bomb detonations cannot hurt the player.
+  double smokeT = 0;
   bool boosting = false;
   int nearRun = 0;
   double noHitDist = 0;
@@ -70,6 +74,7 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     combo = 0;
     comboTimer = 0;
     smoke = 1;
+    smokeT = 0;
     boosting = false;
     nearRun = 0;
     noHitDist = 0;
@@ -168,8 +173,12 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   void useSmoke() {
     if (!playing || smoke <= 0) return;
     smoke--;
-    // Drones lose the trail and break off.
-    children.whereType<DroneBoat>().toList().forEach((d) => d.explode());
+    // Prototype doSmoke(): 2.6 s of cover, and any patrol lock
+    // in progress is cleared (prototype resets expose to 0).
+    // Drones are NOT exploded here — they veer off on their own
+    // while smokeT > 0 (see DroneBoat.update).
+    smokeT = 2.6;
+    children.whereType<PatrolShip>().toList().forEach((p) => p.lock = 0);
     _setFlash('SMOKE — drones lost your trail!');
   }
 
@@ -372,6 +381,9 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     if (comboTimer > 0) {
       comboTimer -= dt;
       if (comboTimer <= 0) combo = 0;
+    }
+    if (smokeT > 0) {
+      smokeT = (smokeT - dt).clamp(0, 2.6);
     }
     if (bannerTimer > 0) {
       bannerTimer -= dt;

@@ -486,7 +486,7 @@ class _HormuzAppState extends State<HormuzApp> {
                 'HOW TO PLAY\n'
                 '• Drag left / right to steer. Your ship has inertia.\n'
                 '• Hold BOOST to speed up — harder to dodge.\n'
-                '• SMOKE breaks off chasing drone boats.\n'
+                '• SMOKE hides you for 2.6 s: drones break off, patrols can’t lock on, and missile / bomb blasts can’t hurt you.\n'
                 '• Every hazard warns you first. Watch the red zones.',
                 style: TextStyle(fontSize: 13, color: Colors.white70),
               ),

@@ -151,6 +151,18 @@ class PlayerShip extends PositionComponent with CollisionCallbacks {
     }
     drawPlayerShip(canvas, size.x, size.y, def);
     if (blinking) canvas.restore();
+    // Prototype drawShip(): while smokeT > 0, 7 grey puffs trail
+    // below the ship, growing as they fall away.
+    if (game.smokeT > 0) {
+      final puff = Paint()..color = const Color(0x80DCE4E8);
+      for (var i = 0; i < 7; i++) {
+        canvas.drawCircle(
+          Offset(sin(i * 2.4 + game.elapsed * 2) * 22, 16 + i * 13),
+          15 + i * 4.5,
+          puff,
+        );
+      }
+    }
     if (game.shieldUp) {
       canvas.drawCircle(
         Offset.zero,
@@ -170,8 +182,14 @@ class PlayerShip extends PositionComponent with CollisionCallbacks {
       game.onPlayerHit(other.position, 'a mine');
       other.removeFromParent();
     } else if (other is DroneBoat) {
-      game.onPlayerHit(other.position, 'a drone boat');
-      other.explode();
+      // Prototype: a drone touching the ship in smoke bursts
+      // without hurting it (damage only if smokeT <= 0).
+      if (game.smokeT > 0) {
+        other.explode();
+      } else {
+        game.onPlayerHit(other.position, 'a drone boat');
+        other.explode();
+      }
     } else if (other is Island) {
       game.onPlayerHit(other.position, 'an island');
     } else if (other is PatrolShip) {
@@ -283,10 +301,19 @@ class DroneBoat extends PositionComponent with CollisionCallbacks {
   void update(double dt) {
     super.update(dt);
     life -= dt;
-    // Chase the player sideways, move down faster than the scroll.
-    final dx = game.player.position.x - position.x;
-    position.x += dx.clamp(-170, 170) * dt;
-    position.y += (game.scrollPx * 1.25) * dt;
+    if (game.smokeT > 0) {
+      // Prototype: while smokeT > 0 drones veer away from the
+      // centre of the screen and drift up instead of chasing.
+      final away = position.x < game.size.x / 2 ? -1.0 : 1.0;
+      position.x += away * 160 * dt;
+      // ...and drift down much slower than usual while veering off.
+      position.y += (game.scrollPx * 0.5) * dt;
+    } else {
+      // Chase the player sideways, move down faster than the scroll.
+      final dx = game.player.position.x - position.x;
+      position.x += dx.clamp(-170, 170) * dt;
+      position.y += (game.scrollPx * 1.25) * dt;
+    }
     if (!nearMissCounted &&
         position.y > game.player.position.y + 20 &&
         (position.x - game.player.position.x).abs() < 110) {
@@ -294,8 +321,9 @@ class DroneBoat extends PositionComponent with CollisionCallbacks {
       game.onNearMiss();
     }
     if (life <= 0) {
-      // Self-destruct: hurts only if close.
-      if ((position - game.player.position).length < 80) {
+      // Self-destruct: hurts only if close, and never in smoke.
+      if (game.smokeT <= 0 &&
+          (position - game.player.position).length < 80) {
         game.onPlayerHit(position.clone(), 'a drone boat');
       }
       explode();
@@ -363,7 +391,9 @@ class MissileZone extends PositionComponent {
     if (countdown <= 0 && !detonated) {
       detonated = true;
       game.add(Explosion(game, position.clone(), 90));
-      if ((position - game.player.position).length < 85) {
+      // Prototype: a strike detonating in smoke cannot hurt you.
+      if (game.smokeT <= 0 &&
+          (position - game.player.position).length < 85) {
         game.onPlayerHit(position.clone(), 'a missile');
       }
       removeFromParent();
@@ -450,11 +480,15 @@ class PatrolShip extends PositionComponent with CollisionCallbacks {
     if (position.x < 50 || position.x > game.size.x - 50) dir = -dir;
     position.y += game.scrollPx * 0.55 * dt;
     // Searchlight cone sweeps; lock on while the player is inside it.
+    // Prototype: while smokeT > 0 the lock never builds (and using
+    // SMOKE clears any lock already in progress).
     final coneX = position.x + sin(sweep * 0.9) * 90;
     final inCone = game.player.position.y > position.y &&
         game.player.position.y < position.y + 320 &&
         (game.player.position.x - coneX).abs() < 60;
-    if (inCone) {
+    if (game.smokeT > 0) {
+      lock = 0;
+    } else if (inCone) {
       lock += dt;
       if (lock >= 2.0) {
         lock = 0;
@@ -543,7 +577,9 @@ class AircraftBomb extends PositionComponent {
     if (timer <= 0 && !detonated) {
       detonated = true;
       game.add(Explosion(game, position.clone(), 80));
-      if ((position - game.player.position).length < 80) {
+      // Prototype: a bomb detonating in smoke cannot hurt you.
+      if (game.smokeT <= 0 &&
+          (position - game.player.position).length < 80) {
         game.onPlayerHit(position.clone(), 'an aircraft bomb');
       }
       removeFromParent();
