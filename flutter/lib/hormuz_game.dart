@@ -245,7 +245,17 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     hud.rescues++;
     coinsRun += (20 * ship.coinMult).round();
     score += 100;
-    _setFlash('CREW RESCUED!');
+    // A rescued crew member also patches the hull: +1, up to
+    // the ship's max. (The prototype had a separate 'repair'
+    // pickup for this; the Flutter build dropped it, so rescue
+    // now carries the heal — otherwise a lifebuoy that only
+    // gives coins reads as useless while the ship is sinking.)
+    if (hull < ship.hull) {
+      hull++;
+      _setFlash('CREW RESCUED! +1 HULL');
+    } else {
+      _setFlash('CREW RESCUED!');
+    }
     _checkMissions();
   }
 
