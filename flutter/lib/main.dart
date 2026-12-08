@@ -88,6 +88,7 @@ class _HormuzAppState extends State<HormuzApp> {
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
+                          color: Colors.white,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -103,7 +104,10 @@ class _HormuzAppState extends State<HormuzApp> {
                 const SizedBox(width: 10),
                 Text(
                   '${hud.distance} m',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
@@ -120,7 +124,10 @@ class _HormuzAppState extends State<HormuzApp> {
               children: [
                 Text(
                   'SCORE ${hud.score}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 const Icon(Icons.monetization_on,
@@ -137,7 +144,10 @@ class _HormuzAppState extends State<HormuzApp> {
                     ),
                     child: Text(
                       'COMBO x${hud.combo}',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 if (hud.shieldUp) ...[
@@ -212,12 +222,13 @@ class _HormuzAppState extends State<HormuzApp> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 22),
+            Icon(icon, size: 22, color: Colors.white),
             Text(
               label,
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
             ),
           ],
@@ -256,6 +267,7 @@ class _HormuzAppState extends State<HormuzApp> {
               fontSize: 16,
               fontWeight: FontWeight.bold,
               letterSpacing: 1,
+              color: Colors.white,
             ),
           ),
         ),
@@ -308,6 +320,7 @@ class _HormuzAppState extends State<HormuzApp> {
                   fontWeight: FontWeight.w900,
                   height: 1.0,
                   letterSpacing: 2,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 8),
@@ -319,7 +332,11 @@ class _HormuzAppState extends State<HormuzApp> {
               const SizedBox(height: 20),
               const Text(
                 'CHOOSE YOUR SHIP',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 8),
               ...List.generate(ships.length, (i) {
@@ -352,10 +369,10 @@ class _HormuzAppState extends State<HormuzApp> {
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.white, width: 2),
                           ),
-                          // Icon was white on a near-white hull (Container
-                          // Ship / LNG Carrier), so it vanished. Dark icon.
+                          // Ship icon: white on the prototype hull
+                          // colours (all dark/mid), so it reads clearly.
                           child: const Icon(Icons.directions_boat,
-                              size: 26, color: Color(0xFF0B1F33)),
+                              size: 26, color: Color(0xFFFFFFFF)),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -367,6 +384,7 @@ class _HormuzAppState extends State<HormuzApp> {
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
+                                  color: Colors.white,
                                 ),
                               ),
                               Text(
@@ -378,7 +396,10 @@ class _HormuzAppState extends State<HormuzApp> {
                               ),
                               Text(
                                 'Hull ${s.hull}  •  Speed x${s.speedMult}  •  Coins x${s.coinMult}',
-                                style: const TextStyle(fontSize: 12),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                ),
                               ),
                             ],
                           ),
@@ -394,7 +415,11 @@ class _HormuzAppState extends State<HormuzApp> {
               const SizedBox(height: 8),
               const Text(
                 'MISSIONS (THIS SESSION)',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(height: 8),
               ...List.generate(missionDefs.length, (i) {
@@ -440,6 +465,10 @@ class _HormuzAppState extends State<HormuzApp> {
                 onPressed: () => game.startRun(hud.shipIndex),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1ABC9C),
+                  // Same bug as PLAY AGAIN (2026-12-08): the button text
+                  // colour was left to the theme and rendered blank on
+                  // this device. Force white, on the button and the text.
+                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   textStyle: const TextStyle(
                     fontSize: 18,
@@ -447,7 +476,10 @@ class _HormuzAppState extends State<HormuzApp> {
                     letterSpacing: 2,
                   ),
                 ),
-                child: const Text('SET SAIL'),
+                child: const Text(
+                  'SET SAIL',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
               const SizedBox(height: 12),
               const Text(
@@ -584,7 +616,13 @@ class _HormuzAppState extends State<HormuzApp> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(color: Colors.white70)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
         ],
       ),
     );

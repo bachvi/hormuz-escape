@@ -41,7 +41,7 @@ const List<ShipDef> ships = [
     coinMult: 1.0,
     width: 52,
     height: 94,
-    hullColor: 0xFF3E7CB1,
+    hullColor: 0xFF159A8C,
     deckColor: 0xFFF2E6C9,
   ),
   ShipDef(
@@ -53,7 +53,7 @@ const List<ShipDef> ships = [
     coinMult: 1.0,
     width: 64,
     height: 130,
-    hullColor: 0xFFE8E8E8,
+    hullColor: 0xFFB3402F,
     deckColor: 0xFF2F6F9F,
   ),
   ShipDef(
@@ -65,7 +65,7 @@ const List<ShipDef> ships = [
     coinMult: 2.0,
     width: 76,
     height: 168,
-    hullColor: 0xFF2B2B2B,
+    hullColor: 0xFF333D45,
     deckColor: 0xFFC0392B,
   ),
   ShipDef(
@@ -77,7 +77,7 @@ const List<ShipDef> ships = [
     coinMult: 1.0,
     width: 64,
     height: 132,
-    hullColor: 0xFFEAF2F8,
+    hullColor: 0xFF7D8B95,
     deckColor: 0xFF1ABC9C,
     shield: true,
   ),

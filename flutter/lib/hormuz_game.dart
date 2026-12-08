@@ -424,23 +424,47 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   }
 
   void _drawSea(Canvas canvas) {
-    // Gentle moving wave marks, drawn behind everything.
-    // Brighter and denser than before (2026-12-08): the old sea was
-    // a flat dark navy with only faint arcs.
-    final paint = Paint()
-      ..color = const Color(0x55FFFFFF)
-      ..strokeWidth = 3
-      ..style = PaintingStyle.stroke;
-    for (var i = 0; i < 18; i++) {
-      final y = ((i * 97 + elapsed * scrollPx * 0.25) % (size.y + 120)) - 60;
-      final x = (i * 137) % size.x;
-      canvas.drawArc(
-        Rect.fromCenter(center: Offset(x, y), width: 90, height: 20),
-        0,
-        pi,
-        false,
-        paint,
-      );
+    // Prototype drawSea(): vertical gradient #0e4a66 -> #0b3b54
+    // (night storm: #07293e -> #0a3549), faint white wave strokes,
+    // and yellow channel buoys at both edges.
+    final top = stageIndex == 5
+        ? const Color(0xFF07293E)
+        : const Color(0xFF0E4A66);
+    final bottom = stageIndex == 5
+        ? const Color(0xFF0A3549)
+        : const Color(0xFF0B3B54);
+    final gradient = Gradient.linear(
+      const Offset(0, 0),
+      Offset(0, size.y),
+      [top, bottom],
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.x, size.y),
+      Paint()..shader = gradient,
+    );
+    // Wave strokes: 18 px arcs, every 64 px across, 46 px down,
+    // white at 7% opacity, drifting with the scroll.
+    final wave = Paint()
+      ..color = const Color(0x12FFFFFF)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final off = (elapsed * scrollPx) % 46;
+    final path = Path();
+    for (var y = -46 + off; y < size.y + 46; y += 46) {
+      for (var x = 14.0; x < size.x; x += 64) {
+        final wob = sin((y + x) * 0.05 + elapsed) * 5;
+        path.moveTo(x, y + wob);
+        path.quadraticBezierTo(x + 9, y - 4 + wob, x + 18, y + wob);
+      }
+    }
+    canvas.drawPath(path, wave);
+    // Channel buoys: yellow dots at x=14 and x=W-14, every 128 px.
+    final buoy = Paint()..color = const Color(0xD9F2A71B);
+    final boff = (elapsed * scrollPx) % 128;
+    for (var by = -128 + boff; by < size.y + 128; by += 128) {
+      canvas.drawCircle(Offset(14, by), 3.5, buoy);
+      canvas.drawCircle(Offset(size.x - 14, by + 64), 3.5, buoy);
     }
   }
 

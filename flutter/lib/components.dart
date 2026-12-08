@@ -9,81 +9,70 @@ import 'hormuz_game.dart';
 
 final _rnd = Random();
 
-void drawShipHull(
-  Canvas canvas,
-  double w,
-  double h,
-  int hullColor,
-  int deckColor, {
-  bool containers = false,
-  bool tanker = false,
-}) {
-  final hullPaint = Paint()..color = Color(hullColor);
-  final deckPaint = Paint()..color = Color(deckColor);
-  final outline = Paint()
-    ..color = const Color(0xFFFFFFFF)
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 3;
+// Prototype-matched drawing (2026-12-08): all sprites below are copied
+// from the web prototype's draw functions in
+// workspace/your_files/hormuz-escape/hormuz-escape.html
+// (drawSea / drawIsland / drawMine / drawDrone / drawPatrol /
+// drawStrike / drawPickup / drawShip), same colours and shapes.
+// The prototype uses rounded-rectangle hulls, not pointed bows.
 
-  // Hull: pointed bow at the top, rounded stern.
-  final path = Path()
-    ..moveTo(0, -h / 2)
-    ..lineTo(w / 2, -h * 0.28)
-    ..lineTo(w / 2, h * 0.38)
-    ..quadraticBezierTo(w / 2, h / 2, 0, h / 2)
-    ..quadraticBezierTo(-w / 2, h / 2, -w / 2, h * 0.38)
-    ..lineTo(-w / 2, -h * 0.28)
-    ..close();
-  canvas.drawPath(path, hullPaint);
-  canvas.drawPath(path, outline);
+RRect _rr(double x, double y, double w, double h, double r) =>
+    RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r));
 
-  // Deck strip.
-  final deck = Path()
-    ..moveTo(0, -h * 0.30)
-    ..lineTo(w * 0.38, -h * 0.14)
-    ..lineTo(w * 0.38, h * 0.34)
-    ..lineTo(-w * 0.38, h * 0.34)
-    ..lineTo(-w * 0.38, -h * 0.14)
-    ..close();
-  canvas.drawPath(deck, deckPaint);
+void _fillRRect(Canvas canvas, double x, double y, double w, double h,
+    double r, int color) {
+  canvas.drawRRect(_rr(x, y, w, h, r), Paint()..color = Color(color));
+}
 
-  if (containers) {
-    const colors = [0xFFE74C3C, 0xFFF39C12, 0xFF27AE60, 0xFF2980B9];
-    for (var i = 0; i < 4; i++) {
-      final y = -h * 0.08 + i * h * 0.10;
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset(0, y),
-          width: w * 0.62,
-          height: h * 0.075,
-        ),
-        Paint()..color = Color(colors[i % colors.length]),
-      );
-    }
-  }
-  if (tanker) {
-    for (var i = 0; i < 3; i++) {
-      final y = -h * 0.05 + i * h * 0.13;
-      canvas.drawCircle(
-        Offset(0, y),
-        w * 0.26,
-        Paint()..color = const Color(0xFFD5D8DC),
-      );
-      canvas.drawCircle(
-        Offset(0, y),
-        w * 0.26,
+/// Player ship, exactly as in the prototype's drawShip(): a rounded
+/// rectangle hull, with a different deck per ship type.
+void drawPlayerShip(Canvas canvas, double w, double h, ShipDef def) {
+  // Hull.
+  switch (def.name) {
+    case 'Fishing Boat':
+      _fillRRect(canvas, -w / 2, -h / 2, w, h, 10, 0xFF159A8C);
+      _fillRRect(canvas, -w / 2 + 3, -h / 2 + 8, w - 6, 15, 5, 0xFFF2F4F4);
+      _fillRRect(canvas, -w / 2 + 4, 2, w - 8, h / 2 - 8, 5, 0xFF0E6E64);
+      break;
+    case 'Container Ship':
+      _fillRRect(canvas, -w / 2, -h / 2, w, h, 9, 0xFFB3402F);
+      const cols = [0xFF2E7FC2, 0xFFE8A13F, 0xFF3FAE6A, 0xFF7A5FC0];
+      for (var rI = 0; rI < 3; rI++) {
+        for (var cI = 0; cI < 2; cI++) {
+          _fillRRect(
+            canvas,
+            -w / 2 + 3.5 + cI * (w / 2 - 2),
+            -h / 2 + 6 + rI * 15,
+            w / 2 - 5.5,
+            12.5,
+            2,
+            cols[(rI * 2 + cI) % 4],
+          );
+        }
+      }
+      _fillRRect(canvas, -w / 2 + 4, h / 2 - 19, w - 8, 13, 3, 0xFFEEF2F3);
+      _fillRRect(canvas, -w / 2 + 7, h / 2 - 16.5, 6, 6, 1.5, 0xFF394650);
+      break;
+    case 'Oil Tanker':
+      _fillRRect(canvas, -w / 2, -h / 2, w, h, 10, 0xFF333D45);
+      _fillRRect(canvas, -w / 2 + 4, -h / 2 + 8, w - 8, h - 30, 7, 0xFFC95F1E);
+      canvas.drawLine(
+        Offset(0, -h / 2 + 10),
+        Offset(0, h / 2 - 24),
         Paint()
-          ..color = const Color(0xFF0B1F33)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5,
+          ..color = const Color(0x4D000000)
+          ..strokeWidth = 2.4,
       );
-    }
+      _fillRRect(canvas, -w / 2 + 5, h / 2 - 20, w - 10, 13, 3, 0xFFEEF2F3);
+      break;
+    default: // LNG Carrier
+      _fillRRect(canvas, -w / 2, -h / 2, w, h, 10, 0xFF7D8B95);
+      for (final double cy in <double>[-h / 2 + 17, 4, h / 2 - 26]) {
+        canvas.drawCircle(Offset(0, cy), 10.5, Paint()..color = const Color(0xFFEEF2F3));
+      }
+      _fillRRect(canvas, -w / 2 + 5, h / 2 - 15, w - 10, 10, 3, 0xFF394650);
+      break;
   }
-  // Bridge.
-  canvas.drawRect(
-    Rect.fromCenter(center: Offset(0, h * 0.40), width: w * 0.6, height: h * 0.06),
-    Paint()..color = const Color(0xFF0B1F33),
-  );
 }
 
 class PlayerShip extends PositionComponent with CollisionCallbacks {
@@ -141,54 +130,35 @@ class PlayerShip extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    // Wake — brighter so the ship reads against the sea.
-    final wake = Paint()
-      ..color = const Color(0xAAFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    final wob = sin(wakeT * 6) * 3;
+    // Wake, as in the prototype: a white triangle under the ship.
+    final wakePaint = Paint()..color = const Color(0x33FFFFFF);
     canvas.drawPath(
       Path()
-        ..moveTo(-size.x * 0.3, size.y * 0.52)
-        ..quadraticBezierTo(-size.x * 0.5 + wob, size.y * 0.75, -size.x * 0.28, size.y * 0.95)
-        ..moveTo(size.x * 0.3, size.y * 0.52)
-        ..quadraticBezierTo(size.x * 0.5 - wob, size.y * 0.75, size.x * 0.28, size.y * 0.95),
-      wake,
+        ..moveTo(-size.x * 0.42, size.y * 0.4)
+        ..lineTo(0, size.y * 0.95)
+        ..lineTo(size.x * 0.42, size.y * 0.4)
+        ..close(),
+      wakePaint,
     );
-    // Invulnerability blink fix (2026-12-08): the old code returned
-    // early here, so the ship vanished completely half the time and
-    // only its wake was visible. Now the ship is always drawn; while
-    // invulnerable it gets a pulsing white ring instead.
+    // Invulnerability, as in the prototype: 45% opacity while blinking,
+    // never invisible.
     final blinking = invulnerable > 0 && (invulnerable * 10).floor() % 2 == 0;
-    final isContainer = def.name == 'Container Ship';
-    final isTanker = def.name == 'Oil Tanker';
-    drawShipHull(
-      canvas,
-      size.x,
-      size.y,
-      def.hullColor,
-      def.deckColor,
-      containers: isContainer,
-      tanker: isTanker,
-    );
     if (blinking) {
-      canvas.drawCircle(
-        Offset.zero,
-        size.y * 0.62,
-        Paint()
-          ..color = const Color(0xCCFFFFFF)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
+      canvas.saveLayer(
+        null,
+        Paint()..color = const Color(0x73FFFFFF),
       );
     }
+    drawPlayerShip(canvas, size.x, size.y, def);
+    if (blinking) canvas.restore();
     if (game.shieldUp) {
       canvas.drawCircle(
         Offset.zero,
         size.y * 0.62,
         Paint()
-          ..color = const Color(0x881ABC9C)
+          ..color = const Color(0xE68CD2FF)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3,
+          ..strokeWidth = 2.4,
       );
     }
   }
@@ -249,75 +219,42 @@ class Mine extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    final pulse = 0.5 + 0.5 * sin(t * 5 + phase);
-    // Warning ring — yellow, so the mine reads as danger at a glance.
+    // Prototype drawMine(): blinking red ring, 8 spike rectangles,
+    // dark body, grey highlight, pulsing red core. No yellow ring,
+    // no yellow spike tips, no white outline.
+    final blink = 0.5 + 0.5 * sin(t * 6 + phase);
+    const r = 13.0;
     canvas.drawCircle(
       Offset.zero,
-      24 + pulse * 5,
+      r + 7 + blink * 3,
       Paint()
-        ..color = const Color(0xFFF1C40F)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      24 + pulse * 5,
-      Paint()
-        ..color = Color.fromRGBO(231, 76, 60, 0.25)
+        ..color = Color.fromRGBO(232, 72, 63, 0.25 + 0.45 * blink)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );
-    // Spikes — 12, longer and tipped, not 8 short grey stubs.
-    final spike = Paint()
-      ..color = const Color(0xFF1A1A1A)
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 12; i++) {
-      final a = i * pi / 6;
-      canvas.drawLine(
-        Offset(cos(a) * 11, sin(a) * 11),
-        Offset(cos(a) * 22, sin(a) * 22),
-        spike,
+    canvas.save();
+    for (var i = 0; i < 8; i++) {
+      final a = i / 8 * pi * 2;
+      canvas.save();
+      canvas.rotate(a);
+      canvas.drawRRect(
+        _rr(8, -2.4, 9, 4.8, 2),
+        Paint()..color = const Color(0xFF2C3540),
       );
-      canvas.drawCircle(
-        Offset(cos(a) * 22, sin(a) * 22),
-        2.5,
-        Paint()..color = const Color(0xFFF1C40F),
-      );
+      canvas.restore();
     }
-    // Body — near-black with a top highlight, white outline.
+    canvas.drawCircle(Offset.zero, r, Paint()..color = const Color(0xFF2C3540));
     canvas.drawCircle(
-      Offset.zero,
-      15,
-      Paint()..color = const Color(0xFF111111),
-    );
-    canvas.drawCircle(
-      Offset(-4, -5),
-      5,
-      Paint()..color = const Color(0xFF5D6D7E),
+      const Offset(-3.5, -3.5),
+      5.5,
+      Paint()..color = const Color(0xFF46545F),
     );
     canvas.drawCircle(
       Offset.zero,
-      15,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+      3.4 + blink * 1.2,
+      Paint()..color = const Color(0xFFE8483F),
     );
-    // Red core, pulsing.
-    canvas.drawCircle(
-      Offset(0, -2),
-      5 + pulse * 1.5,
-      Paint()..color = const Color(0xFFE74C3C),
-    );
-    canvas.drawCircle(
-      Offset(0, -2),
-      5 + pulse * 1.5,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
+    canvas.restore();
   }
 }
 
@@ -369,70 +306,38 @@ class DroneBoat extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    // Distinct drone boat (2026-12-08): no longer the generic player
-    // hull. Low, flat, dark hull with a red stripe, a mast antenna
-    // with a blinking red eye, and a camera dome at the bow.
-    final hull = Path()
-      ..moveTo(0, -size.y / 2)
-      ..lineTo(size.x * 0.42, -size.y * 0.22)
-      ..lineTo(size.x * 0.42, size.y * 0.32)
-      ..quadraticBezierTo(size.x * 0.42, size.y / 2, 0, size.y / 2)
-      ..quadraticBezierTo(-size.x * 0.42, size.y / 2, -size.x * 0.42, size.y * 0.32)
-      ..lineTo(-size.x * 0.42, -size.y * 0.22)
-      ..close();
-    canvas.drawPath(hull, Paint()..color = const Color(0xFF1A252F));
-    canvas.drawPath(
-      hull,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-    // Red stripe along the deck.
-    canvas.drawRect(
-      Rect.fromCenter(
-          center: Offset(0, size.y * 0.05),
-          width: size.x * 0.6,
-          height: size.y * 0.12),
-      Paint()..color = const Color(0xFFE74C3C),
-    );
-    // Camera dome at the bow.
-    canvas.drawCircle(
-      Offset(0, -size.y * 0.28),
-      6,
-      Paint()..color = const Color(0xFF3498DB),
-    );
-    canvas.drawCircle(
-      Offset(0, -size.y * 0.28),
-      6,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-    // Mast antenna with a blinking red eye.
-    canvas.drawLine(
-      const Offset(0, 0),
-      Offset(0, size.y * 0.32),
-      Paint()
-        ..color = const Color(0xFFECF0F1)
-        ..strokeWidth = 2.5,
-    );
-    canvas.drawCircle(
-      Offset(0, size.y * 0.36),
-      4,
-      Paint()..color = const Color(0xFFE74C3C),
-    );
-    // Wake.
+    // Prototype drawDrone(): wake triangle, dark hull, red top strip,
+    // yellow dot. No antenna, no camera dome, no white outline.
+    // Scale: prototype drone is 16x32; this component is 40x56, so
+    // the shapes below are drawn at 2x the prototype coordinates.
     canvas.drawPath(
       Path()
-        ..moveTo(-size.x * 0.25, size.y * 0.52)
-        ..quadraticBezierTo(0, size.y * 0.68, size.x * 0.25, size.y * 0.52),
-      Paint()
-        ..color = const Color(0xAAFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+        ..moveTo(-14, 32)
+        ..lineTo(0, 60)
+        ..lineTo(14, 32)
+        ..close(),
+      Paint()..color = const Color(0x40FFFFFF),
     );
+    _fillRRect(canvas, -16, -32, 32, 64, 14, 0xFF37424E);
+    _fillRRect(canvas, -16, -32, 32, 18, 8, 0xFFE8483F);
+    canvas.drawCircle(
+      const Offset(0, -8),
+      6.8,
+      Paint()..color = const Color(0xFFFFD166),
+    );
+    if (life < 1.2) {
+      canvas.drawCircle(
+        Offset.zero,
+        8,
+        Paint()
+          ..color = Color.fromRGBO(
+            232,
+            72,
+            63,
+            0.5 + 0.5 * sin(game.elapsed * 16),
+          ),
+      );
+    }
   }
 }
 
@@ -467,43 +372,54 @@ class MissileZone extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    final frac = (countdown / 2.0).clamp(0.0, 1.0);
-    // Danger circle.
+    // Prototype drawStrike(): translucent red fill, red ring that
+    // shrinks as the timer runs out, centre dot, crosshair ticks,
+    // and the timer (1 decimal) above the circle — not a big number
+    // inside it.
+    final p = 1 - countdown / 2.0;
+    const r = 62.0;
     canvas.drawCircle(
       Offset.zero,
-      62,
-      Paint()..color = const Color(0x55E74C3C),
+      r,
+      Paint()
+        ..color = Color.fromRGBO(
+          232,
+          72,
+          63,
+          0.14 + 0.12 * sin(t * 14),
+        ),
     );
     canvas.drawCircle(
       Offset.zero,
-      62,
+      r * (0.4 + 0.6 * p),
       Paint()
-        ..color = const Color(0xFFE74C3C)
+        ..color = const Color(0xFFE8483F)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
+        ..strokeWidth = 2.5,
     );
-    // Shrinking ring = time left.
-    canvas.drawArc(
-      Rect.fromCircle(center: Offset.zero, radius: 62),
-      -pi / 2,
-      2 * pi * frac,
-      false,
-      Paint()
-        ..color = const Color(0xFFFFFFFF)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 4,
+    canvas.drawCircle(
+      Offset.zero,
+      5,
+      Paint()..color = const Color(0xFFE8483F),
     );
+    final tick = Paint()
+      ..color = const Color(0xCCE8483F)
+      ..strokeWidth = 2;
+    canvas.drawLine(Offset(-r - 6, 0), Offset(-r + 8, 0), tick);
+    canvas.drawLine(Offset(r - 8, 0), Offset(r + 6, 0), tick);
+    canvas.drawLine(Offset(0, -r - 6), Offset(0, -r + 8), tick);
+    canvas.drawLine(Offset(0, r - 8), Offset(0, r + 6), tick);
     final text = TextPaint(
       style: const TextStyle(
         color: Color(0xFFFFFFFF),
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
       ),
     );
     text.render(
       canvas,
-      countdown.ceil().toString(),
-      Vector2(-10, -16),
+      countdown.toStringAsFixed(1),
+      Vector2(-8, -r - 24),
     );
   }
 }
@@ -561,61 +477,35 @@ class PatrolShip extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    // Searchlight cone.
-    final coneX = sin(sweep * 0.9) * 90;
+    // Prototype drawPatrol(): a gradient spotlight cone (arc radius
+    // 235, +/-0.42 rad) sweeping in front of the ship, and the hull
+    // drawn across — grey hull, dark inner deck, light top, yellow dot.
+    // No bridge tower, radar bar or red stripe: those were invented
+    // in the earlier Flutter redraw.
+    final la = pi / 2 + sin(sweep) * 0.95;
+    canvas.save();
+    canvas.rotate(la);
     final cone = Path()
-      ..moveTo(0, size.y * 0.3)
-      ..lineTo(coneX - 55, size.y * 0.3 + 320)
-      ..lineTo(coneX + 55, size.y * 0.3 + 320)
+      ..moveTo(0, 0)
+      ..addArc(Rect.fromCircle(center: Offset.zero, radius: 235), -0.42, 0.84)
       ..close();
     canvas.drawPath(
       cone,
-      Paint()..color = Color.fromRGBO(253, 245, 180, lock > 0.3 ? 0.4 : 0.22),
+      Paint()..color = const Color(0x57FFF0AA),
     );
-    drawShipHull(canvas, size.x, size.y, 0xFF5D6D7E, 0xFF95A5A6);
-    // Distinct patrol ship (2026-12-08): bridge tower, radar mast
-    // with a rotating bar, and a red hull stripe — not just a grey
-    // copy of the player ship.
-    canvas.drawRect(
-      Rect.fromCenter(
-          center: Offset(0, -size.y * 0.18),
-          width: size.x * 0.55,
-          height: size.y * 0.16),
-      Paint()..color = const Color(0xFFECF0F1),
+    canvas.restore();
+    // Hull across: rotate 90 degrees in the direction of travel.
+    canvas.save();
+    canvas.rotate(dir > 0 ? pi / 2 : -pi / 2);
+    _fillRRect(canvas, -26, -68, 52, 136, 18, 0xFF546672);
+    _fillRRect(canvas, -18, -24, 36, 44, 8, 0xFF394650);
+    _fillRRect(canvas, -10, -60, 20, 24, 6, 0xFF8FA3AE);
+    canvas.drawCircle(
+      const Offset(0, 8),
+      8,
+      Paint()..color = const Color(0xFFFFD166),
     );
-    canvas.drawRect(
-      Rect.fromCenter(
-          center: Offset(0, -size.y * 0.18),
-          width: size.x * 0.55,
-          height: size.y * 0.16),
-      Paint()
-        ..color = const Color(0xFF0B1F33)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-    canvas.drawLine(
-      const Offset(0, -8),
-      Offset(0, -size.y * 0.32),
-      Paint()
-        ..color = const Color(0xFFECF0F1)
-        ..strokeWidth = 3,
-    );
-    final radarAngle = sweep * 1.5;
-    canvas.drawLine(
-      Offset(-cos(radarAngle) * 12, -size.y * 0.32),
-      Offset(cos(radarAngle) * 12, -size.y * 0.32),
-      Paint()
-        ..color = const Color(0xFFE74C3C)
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawRect(
-      Rect.fromCenter(
-          center: Offset(0, size.y * 0.22),
-          width: size.x * 0.7,
-          height: size.y * 0.05),
-      Paint()..color = const Color(0xFFE74C3C),
-    );
+    canvas.restore();
     if (lock > 0.3) {
       final text = TextPaint(
         style: const TextStyle(
@@ -662,7 +552,11 @@ class AircraftBomb extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // Shadow on the water, then a falling bomb dot.
+    // Prototype has no visible aircraft sprite at all: only the
+    // aircraft's shadow moving across the water, which then drops a
+    // bomb (drawn as a strike circle). So this no longer draws the
+    // invented top-down plane — just the shadow oval and the falling
+    // bomb dot, as in the prototype.
     canvas.drawOval(
       Rect.fromCenter(center: Offset.zero, width: 70, height: 26),
       Paint()..color = const Color(0x66000000),
@@ -672,43 +566,6 @@ class AircraftBomb extends PositionComponent {
       Offset(0, -30 * frac),
       5 + frac * 4,
       Paint()..color = const Color(0xFF2C3E50),
-    );
-    // Aircraft, top-down (2026-12-08): proper fuselage, swept wings,
-    // tail fins and cockpit — not a tiny triangle. Dark grey with a
-    // white outline so it reads against the sea.
-    final body = Paint()..color = const Color(0xFF34495E);
-    final edge = Paint()
-      ..color = const Color(0xFFFFFFFF)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
-    final plane = Path()
-      ..moveTo(0, -58)
-      ..lineTo(7, -44)
-      ..lineTo(34, -30)
-      ..lineTo(34, -22)
-      ..lineTo(8, -28)
-      ..lineTo(6, -8)
-      ..lineTo(16, 6)
-      ..lineTo(16, 12)
-      ..lineTo(5, 8)
-      ..lineTo(4, 26)
-      ..lineTo(0, 30)
-      ..lineTo(-4, 26)
-      ..lineTo(-5, 8)
-      ..lineTo(-16, 12)
-      ..lineTo(-16, 6)
-      ..lineTo(-6, -8)
-      ..lineTo(-8, -28)
-      ..lineTo(-34, -22)
-      ..lineTo(-34, -30)
-      ..lineTo(-7, -44)
-      ..close();
-    canvas.drawPath(plane, body);
-    canvas.drawPath(plane, edge);
-    canvas.drawCircle(
-      const Offset(0, -44),
-      4,
-      Paint()..color = const Color(0xFF5DADE2),
     );
   }
 }
@@ -734,25 +591,32 @@ class Island extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
+    // Prototype drawIsland(): tan sand ring, green island, three
+    // dark-green tree blobs.
     canvas.drawCircle(
       Offset.zero,
       radius,
-      Paint()..color = const Color(0xFF6E7B4A),
+      Paint()..color = const Color(0xFFC9A86A),
     );
     canvas.drawCircle(
       Offset.zero,
-      radius * 0.75,
-      Paint()..color = const Color(0xFF8A9A5B),
+      radius * 0.78,
+      Paint()..color = const Color(0xFF5E9E52),
     );
     canvas.drawCircle(
-      Offset(-radius * 0.3, -radius * 0.2),
-      radius * 0.18,
-      Paint()..color = const Color(0xFF2E7D32),
+      Offset(-radius * 0.3, -radius * 0.15),
+      radius * 0.2,
+      Paint()..color = const Color(0xFF3F7D38),
     );
     canvas.drawCircle(
-      Offset(radius * 0.3, radius * 0.25),
-      radius * 0.14,
-      Paint()..color = const Color(0xFF2E7D32),
+      Offset(radius * 0.28, radius * 0.2),
+      radius * 0.24,
+      Paint()..color = const Color(0xFF3F7D38),
+    );
+    canvas.drawCircle(
+      Offset(radius * 0.05, -radius * 0.35),
+      radius * 0.15,
+      Paint()..color = const Color(0xFF3F7D38),
     );
   }
 }
@@ -778,22 +642,30 @@ class ContainerPickup extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    final bob = sin(t * 3) * 2;
+    // Prototype drawPickup() container: orange box 28x20, two black
+    // vertical lines, and a gold coin in the middle.
+    final bob = sin(t * 3) * 2.5;
     canvas.save();
     canvas.translate(0, bob);
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: 30, height: 30),
-      Paint()..color = const Color(0xFFF39C12),
+    _fillRRect(canvas, -14, -10, 28, 20, 3, 0xFFE8843F);
+    final line = Paint()
+      ..color = const Color(0x40000000)
+      ..strokeWidth = 2;
+    canvas.drawLine(const Offset(-5, -10), const Offset(-5, 10), line);
+    canvas.drawLine(const Offset(5, -10), const Offset(5, 10), line);
+    canvas.drawCircle(
+      Offset.zero,
+      5,
+      Paint()..color = const Color(0xFFFFD166),
     );
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: 30, height: 30),
+    canvas.drawCircle(
+      Offset.zero,
+      5,
       Paint()
-        ..color = const Color(0xFF0B1F33)
+        ..color = const Color(0xFFB7791F)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
+        ..strokeWidth = 1.5,
     );
-    canvas.drawLine(const Offset(-15, 0), const Offset(15, 0),
-        Paint()..color = const Color(0xFF0B1F33)..strokeWidth = 2);
     canvas.restore();
   }
 }
@@ -819,26 +691,31 @@ class RescueBuoy extends PositionComponent with CollisionCallbacks {
 
   @override
   void render(Canvas canvas) {
-    final bob = sin(t * 3) * 2;
+    // Prototype drawPickup() rescue: white lifebuoy ring with two
+    // red arcs, and a small person (skin-coloured dot) in the middle.
+    final bob = sin(t * 3) * 2.5;
     canvas.save();
     canvas.translate(0, bob);
     canvas.drawCircle(
       Offset.zero,
-      16,
-      Paint()..color = const Color(0xFFFF6F00),
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      8,
-      Paint()..color = const Color(0xFF062A4A),
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      16,
+      11,
       Paint()
-        ..color = const Color(0xFFFFFFFF)
+        ..color = const Color(0xFFF4F6F7)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 3,
+        ..strokeWidth = 6,
+    );
+    final red = Paint()
+      ..color = const Color(0xFFE8483F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 6;
+    canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: 11),
+        pi * 0.15, pi * 0.45, false, red);
+    canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: 11),
+        pi * 1.15, pi * 0.45, false, red);
+    canvas.drawCircle(
+      const Offset(0, -2),
+      3.6,
+      Paint()..color = const Color(0xFFFFD9A0),
     );
     canvas.restore();
   }
