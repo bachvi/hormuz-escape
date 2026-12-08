@@ -39,6 +39,11 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
   double bannerTimer = 0;
   double hudTimer = 0;
   double flashTimer = 0;
+  // Hit flashes last longer (2.5 s) than other flashes (1.6 s) and
+  // cannot be overwritten by them, so 'HIT BY ...' is never lost
+  // behind a near-miss / coin / mission message.
+  double _flashDuration = 1.6;
+  bool _hitFlashShowing = false;
   ShipDef ship = ships[1];
 
   @override
@@ -75,6 +80,14 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     bannerTimer = 0;
     hud.missionsDone = [false, false, false];
     hud.missionProgress = [0, 0, 0];
+    hud.flash = '';
+    hud.lastHitCause = '';
+    hud.lastHitDistance = 0;
+    hud.sunkCause = '';
+    hud.sunkDistance = 0;
+    flashTimer = 0;
+    _flashDuration = 1.6;
+    _hitFlashShowing = false;
     hud.coins = hud.sessionCoins;
     hud.shieldUp = shieldUp;
     hud.banner = stages[0].name;
@@ -157,20 +170,33 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     smoke--;
     // Drones lose the trail and break off.
     children.whereType<DroneBoat>().toList().forEach((d) => d.explode());
-    hud.flash = 'SMOKE — drones lost your trail!';
+    _setFlash('SMOKE — drones lost your trail!');
+  }
+
+  // One flash slot, shared by every message. Setting a flash resets
+  // its timer (the old code never did, so a new message could vanish
+  // almost instantly), and a hit flash cannot be overwritten by a
+  // lesser message while it is showing.
+  void _setFlash(String text, {bool isHit = false}) {
+    if (_hitFlashShowing && !isHit) return;
+    hud.flash = text;
+    flashTimer = 0;
+    _flashDuration = isHit ? 2.5 : 1.6;
+    _hitFlashShowing = isHit;
     _syncHud();
   }
 
   // ---- events --------------------------------------------------------------
 
-  void onPlayerHit(Vector2 at) {
+  void onPlayerHit(Vector2 at, String cause) {
     if (!playing || player.invulnerable > 0) return;
+    hud.lastHitCause = cause;
+    hud.lastHitDistance = distanceM.round();
     if (shieldUp) {
       shieldUp = false;
       hud.shieldUp = false;
       player.invulnerable = 2;
-      hud.flash = 'SHIELD BLOCKED THE HIT!';
-      _syncHud();
+      _setFlash('SHIELD BLOCKED ${cause.toUpperCase()}!', isHit: true);
       return;
     }
     hull--;
@@ -178,14 +204,15 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     noHitDist = 0;
     player.invulnerable = 2;
     add(Explosion(this, at.clone(), 80));
-    hud.flash = 'HULL HIT!';
+    _setFlash('HIT BY ${cause.toUpperCase()}! -1 HULL', isHit: true);
     if (hull <= 0) {
+      hud.sunkCause = cause;
+      hud.sunkDistance = distanceM.round();
       add(Explosion(this, player.position.clone(), 130));
       player.removeFromParent();
       endRun(false);
       return;
     }
-    _syncHud();
   }
 
   void onNearMiss() {
@@ -194,26 +221,23 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     combo++;
     comboTimer = 3;
     score += 25 * combo;
-    hud.flash = combo > 1 ? 'CLOSE ONE! x$combo' : 'CLOSE ONE!';
+    _setFlash(combo > 1 ? 'CLOSE ONE! x$combo' : 'CLOSE ONE!');
     _checkMissions();
-    _syncHud();
   }
 
   void onPickupContainer(ContainerPickup c) {
     final gain = (25 * ship.coinMult).round();
     coinsRun += gain;
     score += 50;
-    hud.flash = '+$gain COINS';
-    _syncHud();
+    _setFlash('+$gain COINS');
   }
 
   void onRescue(RescueBuoy b) {
     hud.rescues++;
     coinsRun += (20 * ship.coinMult).round();
     score += 100;
-    hud.flash = 'CREW RESCUED!';
+    _setFlash('CREW RESCUED!');
     _checkMissions();
-    _syncHud();
   }
 
   void onPatrolLock() {
@@ -233,7 +257,7 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
           hud.missionProgress[i] >= missionDefs[i].target) {
         hud.missionsDone[i] = true;
         coinsRun += missionDefs[i].reward;
-        hud.flash = 'MISSION COMPLETE! +${missionDefs[i].reward} COINS';
+        _setFlash('MISSION COMPLETE! +${missionDefs[i].reward} COINS');
       }
     }
   }
@@ -329,9 +353,10 @@ class HormuzGame extends FlameGame with HasCollisionDetection, PanDetector {
     elapsed += dt;
     if (hud.flash.isNotEmpty) {
       flashTimer += dt;
-      if (flashTimer > 1.6) {
+      if (flashTimer > _flashDuration) {
         hud.flash = '';
         flashTimer = 0;
+        _hitFlashShowing = false;
       }
     }
     if (!playing) {

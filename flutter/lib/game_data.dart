@@ -155,6 +155,12 @@ class HudState extends ChangeNotifier {
   double progress = 0; // 0..1 of the whole 4,200 m
   String banner = '';
   String flash = ''; // one-shot near-miss / hit text
+  // Last hit, so the player (and the game-over screen) can say why
+  // the ship was hit — and, on the fatal hit, why it sank.
+  String lastHitCause = ''; // e.g. 'a mine'
+  int lastHitDistance = 0;
+  String sunkCause = ''; // e.g. 'a mine', set on the fatal hit
+  int sunkDistance = 0;
   bool won = false;
   int bestDistance = 0;
   int nearRun = 0;

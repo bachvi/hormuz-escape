@@ -167,15 +167,15 @@ class PlayerShip extends PositionComponent with CollisionCallbacks {
   void onCollisionStart(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollisionStart(intersectionPoints, other);
     if (other is Mine) {
-      game.onPlayerHit(other.position);
+      game.onPlayerHit(other.position, 'a mine');
       other.removeFromParent();
     } else if (other is DroneBoat) {
-      game.onPlayerHit(other.position);
+      game.onPlayerHit(other.position, 'a drone boat');
       other.explode();
     } else if (other is Island) {
-      game.onPlayerHit(other.position);
+      game.onPlayerHit(other.position, 'an island');
     } else if (other is PatrolShip) {
-      game.onPlayerHit(other.position);
+      game.onPlayerHit(other.position, 'a patrol ship');
     } else if (other is ContainerPickup) {
       game.onPickupContainer(other);
       other.removeFromParent();
@@ -296,7 +296,7 @@ class DroneBoat extends PositionComponent with CollisionCallbacks {
     if (life <= 0) {
       // Self-destruct: hurts only if close.
       if ((position - game.player.position).length < 80) {
-        game.onPlayerHit(position.clone());
+        game.onPlayerHit(position.clone(), 'a drone boat');
       }
       explode();
       return;
@@ -364,7 +364,7 @@ class MissileZone extends PositionComponent {
       detonated = true;
       game.add(Explosion(game, position.clone(), 90));
       if ((position - game.player.position).length < 85) {
-        game.onPlayerHit(position.clone());
+        game.onPlayerHit(position.clone(), 'a missile');
       }
       removeFromParent();
     }
@@ -544,7 +544,7 @@ class AircraftBomb extends PositionComponent {
       detonated = true;
       game.add(Explosion(game, position.clone(), 80));
       if ((position - game.player.position).length < 80) {
-        game.onPlayerHit(position.clone());
+        game.onPlayerHit(position.clone(), 'an aircraft bomb');
       }
       removeFromParent();
     }

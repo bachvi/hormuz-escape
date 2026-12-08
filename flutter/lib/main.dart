@@ -541,6 +541,17 @@ class _HormuzAppState extends State<HormuzApp> {
           textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white70),
         ),
+        if (!hud.won && hud.sunkCause.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            'Sunk by ${hud.sunkCause} at ${hud.sunkDistance} m.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFFF8A7A),
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         _statRow('Distance', '${hud.distance} m'),
         _statRow('Progress', '$pct%'),
