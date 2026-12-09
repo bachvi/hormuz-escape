@@ -64,25 +64,20 @@ android {
 
 // Fail loudly if someone builds a release without the keystore set up,
 // instead of silently signing with the debug key.
-tasks.named("bundleRelease") {
-    doFirst {
-        if (!keystorePropertiesFile.exists()) {
-            throw org.gradle.api.GradleException(
-                "Release signing is not set up: flutter/android/key.properties is missing. " +
-                "Copy key.properties.example to key.properties, fill in your keystore passwords, " +
-                "and generate the keystore (see the comment at the top of android/app/build.gradle.kts)."
-            )
-        }
-    }
-}
-tasks.named("assembleRelease") {
-    doFirst {
-        if (!keystorePropertiesFile.exists()) {
-            throw org.gradle.api.GradleException(
-                "Release signing is not set up: flutter/android/key.properties is missing. " +
-                "Copy key.properties.example to key.properties, fill in your keystore passwords, " +
-                "and generate the keystore (see the comment at the top of android/app/build.gradle.kts)."
-            )
+// NOTE: the bundleRelease/assembleRelease tasks are created by the
+// Android plugin only after this script is evaluated, so the lookup
+// must run inside afterEvaluate — calling tasks.named() here used to
+// crash the build with "Task with name 'bundleRelease' not found".
+afterEvaluate {
+    listOf("bundleRelease", "assembleRelease").forEach { taskName ->
+        tasks.findByName(taskName)?.doFirst {
+            if (!keystorePropertiesFile.exists()) {
+                throw org.gradle.api.GradleException(
+                    "Release signing is not set up: flutter/android/key.properties is missing. " +
+                    "Copy key.properties.example to key.properties, fill in your keystore passwords, " +
+                    "and generate the keystore (see the comment at the top of android/app/build.gradle.kts)."
+                )
+            }
         }
     }
 }
