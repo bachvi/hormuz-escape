@@ -32,7 +32,7 @@ class _HormuzAppState extends State<HormuzApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Hormuz Escape',
+      title: 'Breakwater Run',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF062A4A),
@@ -319,7 +319,7 @@ class _HormuzAppState extends State<HormuzApp> {
                   children: [
                     const SizedBox(height: 4),
                     const Text(
-                      'HORMUZ\nESCAPE',
+                      'BREAKWATER\nRUN',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 38,
@@ -331,7 +331,7 @@ class _HormuzAppState extends State<HormuzApp> {
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'A neutral merchant ship. One strait.\nNo flags, no sides — just survive.',
+                      'One cargo ship. One treacherous channel.\nDodge the hazards — just survive.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 14, color: Colors.white70),
                     ),
@@ -486,7 +486,7 @@ class _HormuzAppState extends State<HormuzApp> {
                       'HOW TO PLAY\n'
                       '• Drag left / right to steer. Your ship has inertia.\n'
                       '• Hold BOOST to speed up — harder to dodge.\n'
-                      '• SMOKE hides you for 2.6 s: drones break off, patrols can’t lock on, and missile / bomb blasts can’t hurt you.\n'
+                      '• SMOKE hides you for 2.6 s: drones break off, searchlights can’t lock on, and blasts can’t hurt you.\n'
                       '• Lifebuoys rescue crew and repair +1 hull.\n'
                       '• Every hazard warns you first. Watch the red zones.',
                       style: TextStyle(fontSize: 13, color: Colors.white70),
@@ -564,8 +564,8 @@ class _HormuzAppState extends State<HormuzApp> {
       children: [
         Text(
           hud.won
-              ? 'You crossed the whole strait. The cargo is safe.'
-              : 'You sailed $pct% of the strait — $remaining m short of the way out.',
+              ? 'You crossed the whole channel. The cargo is safe.'
+              : 'You sailed $pct% of the channel — $remaining m short of the way out.',
           textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white70),
         ),

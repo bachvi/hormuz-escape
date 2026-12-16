@@ -93,8 +93,8 @@ const List<StageDef> stages = [
   StageDef('Stage 1 — The Gateway', 'Drifting mines only. Learn to steer.'),
   StageDef('Stage 2 — Narrow Channel', 'Drone boats join the hunt.'),
   StageDef('Stage 3 — Fog Bank', 'Low visibility. Trust your radar.'),
-  StageDef('Stage 4 — Searchlight Zone', 'Patrol ships sweep the water.'),
-  StageDef('Stage 5 — Missile Corridor', 'Warning zones. Move out in time.'),
+  StageDef('Stage 4 — Searchlight Zone', 'Searchlights sweep the water.'),
+  StageDef('Stage 5 — Blast Corridor', 'Warning zones. Move out in time.'),
   StageDef('Stage 6 — Night Storm', 'Heavy seas push your ship around.'),
   StageDef('Stage 7 — The Way Out', 'Everything at once. Short and sharp.'),
 ];

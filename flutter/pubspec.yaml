@@ -1,5 +1,5 @@
-name: hormuz_escape
-description: "Hormuz Escape - native Flutter + Flame arcade survival game. Steer a neutral merchant ship through a strait dodging mines, missiles, drone boats, patrol ships and aircraft."
+name: breakwater_run
+description: "Breakwater Run - native Flutter + Flame arcade survival game. Steer a cargo ship through a treacherous fictional channel dodging mines, blast zones, drone boats, guard boats and falling bombs."
 publish_to: 'none'
 version: 1.0.0+1
 

@@ -193,7 +193,7 @@ class PlayerShip extends PositionComponent with CollisionCallbacks {
     } else if (other is Island) {
       game.onPlayerHit(other.position, 'an island');
     } else if (other is PatrolShip) {
-      game.onPlayerHit(other.position, 'a patrol ship');
+      game.onPlayerHit(other.position, 'a guard boat');
     } else if (other is ContainerPickup) {
       game.onPickupContainer(other);
       other.removeFromParent();
@@ -394,7 +394,7 @@ class MissileZone extends PositionComponent {
       // Prototype: a strike detonating in smoke cannot hurt you.
       if (game.smokeT <= 0 &&
           (position - game.player.position).length < 85) {
-        game.onPlayerHit(position.clone(), 'a missile');
+        game.onPlayerHit(position.clone(), 'a blast');
       }
       removeFromParent();
     }
@@ -580,7 +580,7 @@ class AircraftBomb extends PositionComponent {
       // Prototype: a bomb detonating in smoke cannot hurt you.
       if (game.smokeT <= 0 &&
           (position - game.player.position).length < 80) {
-        game.onPlayerHit(position.clone(), 'an aircraft bomb');
+        game.onPlayerHit(position.clone(), 'a falling bomb');
       }
       removeFromParent();
     }
